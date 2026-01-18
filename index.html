@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>hakimi wa lhakam 🇲🇦</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(#5ec8ff, #c9f7ff);
+    text-align: center;
+}
+h2 { margin: 10px; }
+#info { font-size: 18px; margin: 10px; }
+#game {
+    background: #7ec850;
+    display: block;
+    margin: auto;
+    border: 4px solid black;
+}
+</style>
+</head>
+<body>
+
+<h2>Morocco Runner – صور اللاعب والحكم</h2>
+<div id="info">🪙 Coins: <span id="coins">0</span> | Moves: <span id="moves">0</span></div>
+<canvas id="game" width="800" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let coins = 0;
+let moves = 0;
+const coinsEl = document.getElementById("coins");
+const movesEl = document.getElementById("moves");
+
+const ground = 340;
+
+// تحميل الصور
+const hakimiImg = new Image();
+hakimiImg.src = "hakimi.png";
+
+const hakamImg = new Image();
+hakamImg.src = "hakam.png";
+
+const player = {
+    x: 100,
+    y: ground,
+    w: 50, // حجم الصورة
+    h: 60,
+    vy: 0,
+    jumping: false
+};
+
+const referee = {
+    x: 600,
+    y: ground,
+    w: 50,
+    h: 60,
+    speed: 1.5
+};
+
+function drawPlayer() {
+    ctx.drawImage(hakimiImg, player.x, player.y - player.h, player.w, player.h);
+}
+
+function drawReferee() {
+    ctx.drawImage(hakamImg, referee.x, referee.y - referee.h, referee.w, referee.h);
+}
+
+function resetGame() {
+    alert("🟥 الحكم شدّك! Game Over");
+    coins = 0;
+    moves = 0;
+    coinsEl.textContent = coins;
+    movesEl.textContent = moves;
+    player.x = 100;
+    referee.x = 600;
+}
+
+function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // الأرض
+    ctx.fillStyle = "#228B22";
+    ctx.fillRect(0, ground, canvas.width, 60);
+
+    // حركة القفز
+    player.y += player.vy;
+    player.vy += 1;
+    if (player.y >= ground) {
+        player.y = ground;
+        player.jumping = false;
+    }
+
+    // الحكم يتبع اللاعب
+    if (referee.x > player.x) referee.x -= referee.speed;
+    if (referee.x < player.x) referee.x += referee.speed;
+
+    // اصطدام
+    if (player.x < referee.x + referee.w &&
+        player.x + player.w > referee.x &&
+        player.y === referee.y) {
+        resetGame();
+    }
+
+    drawPlayer();
+    drawReferee();
+    requestAnimationFrame(update);
+}
+
+// التحكم بالكيبورد
+document.addEventListener("keydown", e => {
+    if(e.key === "ArrowRight"){ player.x += 10; coins++; moves++; }
+    if(e.key === "ArrowLeft"){ player.x -= 10; coins++; moves++; }
+    if(e.key === " " && !player.jumping){ player.vy = -18; player.jumping = true; coins++; moves++; }
+    coinsEl.textContent = coins;
+    movesEl.textContent = moves;
+});
+
+// التحكم باللمس (الهاتف)
+canvas.addEventListener("touchstart", e => {
+    if(!player.jumping){ player.vy = -18; player.jumping = true; coins++; moves++; }
+    coinsEl.textContent = coins;
+    movesEl.textContent = moves;
+});
+
+update();
+</script>
+
+</body>
+</html>
